@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep example task data and filtering in a browser-safe module; this phase is UI-only and does not call an AI service or persist data.
+- Use a shared task workspace across separately addressable content routes, so navigation and presentation remain consistent.
+- Define all visual roles in src/styles.css and use the existing Button and Dialog primitives for actions.
