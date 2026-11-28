@@ -1,5 +1,6 @@
-# NadTask AI
-- [x] Crear sistema visual oscuro y navegación adaptable.
-- [x] Maquetar tablero, entrada IA y tareas de ejemplo.
-- [x] Crear vistas de prioridades, proyectos e historial.
-- [x] Verificar navegación, controles y pantalla de 375px.
+# NadTask AI funcional
+- [x] Guardar y recuperar tareas localmente entre vistas y recargas.
+- [x] Analizar pendientes en lenguaje natural con prioridades, categorías, duración y subtareas.
+- [x] Activar creación, edición, eliminación, subtareas y movimiento con arrastre y selector.
+- [x] Conectar matriz de Eisenhower, filtros y productividad a las tareas reales.
+- [x] Verificar flujo completo, persistencia y funcionamiento móvil.

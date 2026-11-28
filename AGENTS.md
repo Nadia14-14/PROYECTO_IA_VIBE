@@ -30,6 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Keep example task data and filtering in a browser-safe module; this phase is UI-only and does not call an AI service or persist data.
+- Keep task rules and the deterministic Spanish task analyzer in browser-safe modules; use the requested offline fallback without external AI calls.
+- Store task state in a root provider and validate versioned LocalStorage data after hydration; never overwrite saved tasks during initial rendering.
+- Use independent urgency and importance flags for Eisenhower placement and derive progress from subtask checkboxes.
+- Use dnd-kit for accessible desktop dragging and a status selector for mobile movement.
 - Use a shared task workspace across separately addressable content routes, so navigation and presentation remain consistent.
 - Define all visual roles in src/styles.css and use the existing Button and Dialog primitives for actions.
