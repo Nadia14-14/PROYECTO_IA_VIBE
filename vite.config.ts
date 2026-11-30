@@ -14,6 +14,9 @@ export default defineConfig({
     base: "/PROYECTO_IA_VIBE/",
   },
   tanstackStart: {
+    spa: {
+      enabled: true,
+    },
     server: { entry: "server" },
   },
 });
