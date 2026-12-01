@@ -1,0 +1,22 @@
+import { useState, type FormEvent } from 'react';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
+import { useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Camera, Save, UserRound } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { readProfile, saveProfile } from '@/lib/account.functions';
+import { profileSchema } from '@/lib/account-validation';
+import { AccountAvatar, useAccount } from '@/components/nadtask/account-provider';
+import { SignOut } from '@/components/nadtask/sign-out';
+export const Route = createFileRoute('/_authenticated/perfil')({
+  loader: ({ context }) => context.queryClient.ensureQueryData({ queryKey: ['profile'], queryFn: () => readProfile() }),
+  head: () => ({ meta: [{ title: 'Mi perfil | NadTask AI' }, { name: 'description', content: 'Tu nombre, foto y cuenta personal.' }, { property: 'og:title', content: 'Mi perfil | NadTask AI' }, { property: 'og:description', content: 'Tu perfil privado de NadTask AI.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: ProfilePage,
+});
+function ProfilePage() {
+  const initial = Route.useLoaderData(); const account = useAccount();
+  const [name, setName] = useState(initial.display_name); const [avatar, setAvatar] = useState(initial.avatar_data); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
+  const save = useServerFn(saveProfile); const client = useQueryClient();
+  async function submit(event: FormEvent) { event.preventDefault(); const parsed = profileSchema.safeParse({ display_name: name, avatar_data: avatar }); if (!parsed.success) { setMessage('Revisa tu nombre y utiliza una foto PNG, JPEG o WebP.'); return; } setBusy(true); try { const data = await save({ data: parsed.data }); client.setQueryData(['profile'], data); setMessage('Perfil guardado.'); } catch { setMessage('No se pudo guardar tu perfil. Inténtalo de nuevo.'); } finally { setBusy(false); } }
+  function upload(file: File | undefined) { if (!file) return; if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 2000000) { setMessage('Elige una foto PNG, JPEG o WebP de hasta 2 MB.'); return; } const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') { setAvatar(reader.result); setMessage(''); } }; reader.onerror = () => setMessage('No se pudo leer la foto.'); reader.readAsDataURL(file); }
+  return <main className="entry-page"><header className="entry-header"><Button variant="ghost" asChild><Link to="/dashboard"><ArrowLeft />Mi tablero</Link></Button><SignOut /></header><section className="profile-content"><p className="entry-eyebrow"><UserRound size={16} />MI CUENTA</p><h1>Mi perfil</h1><form className="mt-8 grid gap-6" onSubmit={submit}><div className="flex items-center gap-5"><div className="profile-photo">{avatar ? <img src={avatar} alt="Vista previa de tu foto" /> : <AccountAvatar />}</div><label className="grid cursor-pointer gap-2 text-sm text-cyan"><span className="flex items-center gap-2"><Camera size={17} />Cambiar foto</span><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Foto de perfil" className="max-w-52 text-xs text-muted-foreground" onChange={e => upload(e.target.files?.[0])} /><span className="text-xs text-muted-foreground">PNG, JPEG o WebP · Hasta 2 MB</span></label></div>{avatar && <Button type="button" variant="ghost" className="w-fit" onClick={() => setAvatar('')}>Quitar foto</Button>}<label className="form-label">Nombre completo<input className="form-input" value={name} required minLength={2} maxLength={100} onChange={e => setName(e.target.value)} autoComplete="name" /></label><label className="form-label">Correo verificado<input className="form-input" readOnly value={account.email} /></label><p className="text-xs text-muted-foreground">Tu perfil solo es visible para ti.</p>{message && <p role="status" className="text-sm text-cyan">{message}</p>}<Button type="submit" className="h-11" disabled={busy}><Save />{busy ? 'Guardando…' : 'Guardar perfil'}</Button></form></section></main>;
+}

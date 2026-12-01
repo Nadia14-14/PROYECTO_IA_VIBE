@@ -1,0 +1,15 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT '' CHECK (length(display_name) <= 100), avatar_data text NOT NULL DEFAULT '' CHECK (length(avatar_data) <= 2800000));
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read ON public.profiles FOR SELECT TO authenticated USING (id = (select auth.uid()));
+CREATE POLICY profiles_update ON public.profiles FOR UPDATE TO authenticated USING (id = (select auth.uid())) WITH CHECK (id = (select auth.uid()));
+CREATE TABLE public.task_workspaces (user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE, document jsonb NOT NULL DEFAULT '{"version":1,"tasks":[]}'::jsonb, updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE ON public.task_workspaces TO authenticated;
+GRANT ALL ON public.task_workspaces TO service_role;
+ALTER TABLE public.task_workspaces ENABLE ROW LEVEL SECURITY;
+CREATE POLICY workspace_read ON public.task_workspaces FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE POLICY workspace_insert ON public.task_workspaces FOR INSERT TO authenticated WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY workspace_update ON public.task_workspaces FOR UPDATE TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE FUNCTION public.create_account_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN INSERT INTO public.profiles(id, display_name) VALUES (new.id, left(coalesce(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'name', ''),100)); RETURN new; END; $$;
+CREATE TRIGGER account_profile_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_account_profile();

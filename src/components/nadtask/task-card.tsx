@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import type { Task } from '@/lib/tasks';
 import { useTasks } from './task-provider';
 import { StatusSelector } from './task-controls';
+import { dueLabel } from '@/lib/deadlines';
+import { AccountAvatar } from './account-provider';
 export function TaskCard({ task, onOpen, draggable = false }: { task: Task; onOpen: (task: Task) => void; draggable?: boolean }) {
   const { move } = useTasks();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id, disabled: !draggable });
@@ -13,7 +15,7 @@ export function TaskCard({ task, onOpen, draggable = false }: { task: Task; onOp
     <div className="task-meta"><span className="category">{task.category}</span><span className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><Clock3 size={12} />{task.minutes} min</span></div>
     <div className="subtasks"><span className="flex items-center gap-1.5"><CheckCheck size={12} />Subtareas</span><span>{task.completed}/{task.total}</span></div>
     <div className="progress-track"><progress value={task.completed} max={task.total} aria-label={`Subtareas de ${task.title}`} /></div>
-    <div className="task-bottom"><span className="avatar task-avatar" title={task.initials === 'NM' ? 'Nadia Montserrat' : 'Ana Cruz'}>{task.initials}</span><span className={`flex items-center gap-1.5 text-[9px] ${task.status === 'done' ? 'text-success' : task.urgent ? 'text-coral' : 'text-muted-foreground'}`}>{task.status === 'done' ? <CircleCheck size={11} /> : <CalendarDays size={11} />}{task.status === 'done' ? 'Completada' : task.due}</span></div>
+    <div className="task-bottom"><AccountAvatar /><span className={`flex items-center gap-1.5 text-[9px] ${task.status === 'done' ? 'text-success' : task.urgent ? 'text-coral' : 'text-muted-foreground'}`}>{task.status === 'done' ? <CircleCheck size={11} /> : <CalendarDays size={11} />}{task.status === 'done' ? 'Completada' : dueLabel(task)}</span></div>
     <StatusSelector compact status={task.status} label={`Mover ${task.title}`} onChange={status => move(task.id, status)} />
   </article>;
 }

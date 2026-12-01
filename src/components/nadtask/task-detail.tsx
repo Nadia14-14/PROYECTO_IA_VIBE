@@ -8,13 +8,16 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { isPriority, type Task } from '@/lib/tasks';
 import { useTasks } from './task-provider';
 import { StatusSelector } from './task-controls';
+import { dateSchema } from '@/lib/deadlines';
 export function TaskDetail({ task, onClose }: { task: Task; onClose: () => void }) {
   const { change, move, toggle } = useTasks();
   const [title, setTitle] = useState(task.title); const [priority, setPriority] = useState(task.priority);
   const [urgent, setUrgent] = useState(task.urgent); const [important, setImportant] = useState(task.important);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  return <><Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="task-dialog"><DialogHeader><DialogTitle>Detalle de tarea</DialogTitle><DialogDescription>{task.category} · {task.minutes} min estimados</DialogDescription></DialogHeader><form className="grid gap-5" onSubmit={event => { event.preventDefault(); if (!title.trim()) return; change(tasks => tasks.map(t => t.id === task.id ? { ...t, title: title.trim(), priority, urgent, important } : t)); onClose(); }}>
-    <label className="form-label">Título<input className="form-input" value={title} required onChange={e => setTitle(e.target.value)} /></label>
+  const [dueDate, setDueDate] = useState(task.dueDate ?? '');
+  return <><Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="task-dialog"><DialogHeader><DialogTitle>Detalle de tarea</DialogTitle><DialogDescription>{task.category} · {task.minutes} min estimados</DialogDescription></DialogHeader><form className="grid gap-5" onSubmit={event => { event.preventDefault(); if (!title.trim() || (dueDate && !dateSchema.safeParse(dueDate).success)) return; change(tasks => tasks.map(t => t.id === task.id ? { ...t, title: title.trim(), priority, urgent, important, dueDate: dueDate || null } : t)); onClose(); }}>
+    <label className="form-label">Título<input className="form-input" value={title} required maxLength={500} onChange={e => setTitle(e.target.value)} /></label>
+    <label className="form-label">Fecha de vencimiento<input type="date" className="form-input" value={dueDate} onChange={e => setDueDate(e.target.value)} /></label>
     <p className="text-xs leading-relaxed text-muted-foreground">{task.description}</p>
     <div className="grid grid-cols-2 gap-3"><div className="form-label"><span id="priority-label">Prioridad</span><Select value={priority} onValueChange={value => { if (isPriority(value)) setPriority(value); }}><SelectTrigger aria-labelledby="priority-label"><SelectValue /></SelectTrigger><SelectContent>{['Alta','Media','Baja'].map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent></Select></div><div className="form-label"><span>Estado</span><StatusSelector status={task.status} label="Estado de la tarea" onChange={status => move(task.id, status)} /></div></div>
     <div className="flex flex-wrap gap-5"><label className="flex cursor-pointer items-center gap-2 text-xs"><Checkbox checked={urgent} onCheckedChange={value => setUrgent(value === true)} />Urgente</label><label className="flex cursor-pointer items-center gap-2 text-xs"><Checkbox checked={important} onCheckedChange={value => setImportant(value === true)} />Importante</label></div>

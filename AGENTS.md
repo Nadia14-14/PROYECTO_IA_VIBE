@@ -31,8 +31,13 @@ use the editor.
 
 ## Application architecture
 - Keep task rules and the deterministic Spanish task analyzer in browser-safe modules; use the requested offline fallback without external AI calls.
-- Store task state in a root provider and validate versioned LocalStorage data after hydration; never overwrite saved tasks during initial rendering.
+- Keep the legacy offline LocalStorage provider for recovery; authenticated workspaces use owner-scoped Cloud persistence and never silently import browser data into an account. This prevents cross-account leakage.
 - Use independent urgency and importance flags for Eisenhower placement and derive progress from subtask checkboxes.
 - Use dnd-kit for accessible desktop dragging and a status selector for mobile movement.
 - Use a shared task workspace across separately addressable content routes, so navigation and presentation remain consistent.
 - Define all visual roles in src/styles.css and use the existing Button and Dialog primitives for actions.
+
+- Keep account forms validated with shared Zod schemas and all private server functions behind requireSupabaseAuth; RLS scopes each profile and task workspace to its owner.
+- Derive delivery reminders from optional calendar dates (next three local days and overdue), excluding completed tasks; no periodic database mutation is needed.
+- Store private avatar data with the profile after validating supported image signatures and size; never accept arbitrary remote avatar URLs.
+- Keep signed-in content under the managed client-only authenticated layout; the public root is the entry screen and the named dashboard avoids duplicate root routes.

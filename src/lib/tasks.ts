@@ -1,7 +1,7 @@
 export type Priority = 'Alta' | 'Media' | 'Baja';
 export type Status = 'pending' | 'active' | 'done';
 export type Subtask = { id: string; title: string; done: boolean };
-export type Task = { id: number; title: string; description: string; priority: Priority; category: string; minutes: number; completed: number; total: number; status: Status; initials: string; due: string; urgent: boolean; important: boolean; subtasks: Subtask[]; createdAt: string; completedAt: string | null };
+export type Task = { id: number; title: string; description: string; priority: Priority; category: string; minutes: number; completed: number; total: number; status: Status; initials: string; due: string; dueDate?: string | null; urgent: boolean; important: boolean; subtasks: Subtask[]; createdAt: string; completedAt: string | null };
 const exampleTasks: Omit<Task, 'urgent' | 'important' | 'subtasks' | 'createdAt' | 'completedAt'>[] = [
   { id: 1, title: 'Integrar API de autenticación', description: 'Conectar el servicio de autenticación y validar los flujos de acceso.', priority: 'Alta', category: 'Backend', minutes: 120, completed: 1, total: 4, status: 'pending', initials: 'NM', due: 'Hoy' },
   { id: 2, title: 'Diseñar pantalla de onboarding', description: 'Crear una experiencia de bienvenida clara para los nuevos usuarios.', priority: 'Media', category: 'Diseño', minutes: 90, completed: 0, total: 3, status: 'pending', initials: 'AC', due: 'Mañana' },
