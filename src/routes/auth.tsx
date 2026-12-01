@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { useIdentity } from '@/components/nadtask/identity-provider';
 import { loginSchema, signupSchema, emailSchema } from '@/lib/account-validation';
+import { publicAppUrl } from '@/lib/app-url';
 export const Route = createFileRoute('/auth')({
   head: () => ({ meta: [{ title: 'Acceso y registro | NadTask AI' }, { name: 'description', content: 'Accede a tu cuenta o regístrate con un correo verificado.' }, { property: 'og:title', content: 'Acceso | NadTask AI' }, { property: 'og:description', content: 'Tu espacio personal de tareas y entregas.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: AuthPage,
@@ -21,15 +22,15 @@ function AuthPage() {
   async function submit(event: FormEvent) {
     event.preventDefault(); setErrors({}); setMessage('');
     const result = mode === 'signup' ? signupSchema.safeParse({ name, email, password, confirm }) : mode === 'forgot' ? emailSchema.safeParse(email) : loginSchema.safeParse({ email, password });
-    if (!result.success) { const next: Record<string,string> = {}; for (const issue of result.error.issues) next[String(issue.path[0] ?? 'email')] = issue.message; setErrors(next); return; }
+    if (!result.success) { const next: Record<string,string> = {}; for (const issue of result.error.issues) { const field = String(issue.path[0] ?? 'email'); if (!next[field]) next[field] = issue.message; } setErrors(next); return; }
     setBusy(true);
     try {
       if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin + '/auth', data: { display_name: name.trim() } } });
+        const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: publicAppUrl('/auth'), data: { display_name: name.trim() } } });
         if (error) throw error;
         setMessage('Revisa tu correo y confirma tu cuenta antes de iniciar sesión. Si ya estás registrada, utiliza Iniciar sesión.'); setPassword(''); setConfirm('');
       } else if (mode === 'forgot') {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/reset-password' }); if (error) throw error;
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: publicAppUrl('/reset-password') }); if (error) throw error;
         setMessage('Si existe una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (error) throw error;
@@ -42,7 +43,7 @@ function AuthPage() {
   }
   async function social(provider: 'google' | 'lovable') {
     setBusy(true); setErrors({});
-    try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + '/auth' }); if (result.error) setErrors({ form: 'No se pudo iniciar sesión. Inténtalo de nuevo.' }); else if (!result.redirected) await navigate({ to: '/dashboard', replace: true }); }
+    try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: publicAppUrl('/auth') }); if (result.error) setErrors({ form: 'No se pudo iniciar sesión. Inténtalo de nuevo.' }); else if (!result.redirected) await navigate({ to: '/dashboard', replace: true }); }
     catch { setErrors({ form: 'No se pudo conectar con el servicio de acceso.' }); }
     finally { setBusy(false); }
   }

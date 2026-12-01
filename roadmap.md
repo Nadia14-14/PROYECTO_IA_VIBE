@@ -6,8 +6,9 @@
 - [x] Verificar flujo completo, persistencia y funcionamiento móvil.
 
 # Cuentas y entregas
-- [ ] Pantalla inicial, registro verificado, acceso y recuperación de contraseña.
-- [ ] Perfil privado con nombre y foto.
-- [ ] Vencimientos y avisos dentro de la aplicación.
-- [ ] Avisos por correo (requieren dominio remitente).
-- [ ] Verificar cuentas, privacidad, guardado y entregas.
+- [x] Pantalla inicial, acceso, registro con confirmación de correo y recuperación de contraseña.
+- [x] Perfil privado con nombre y foto.
+- [x] Vencimientos y avisos dentro de la aplicación.
+- [ ] Avisos por correo: bloqueados hasta configurar y verificar un dominio remitente propio.
+- [x] Verificar con cuenta temporal fechas, avisos, edición, foto, persistencia, salida segura y vistas móviles; 44 pruebas aprobadas.
+- [ ] Comprobar recepción y uso de los correos de confirmación y recuperación con una cuenta real del usuario.
