@@ -4,6 +4,7 @@ import { STORAGE_KEY, deserializeTasks, serializeTasks } from '@/lib/task-storag
 import { useServerFn } from '@tanstack/react-start';
 import { saveWorkspace } from '@/lib/account.functions';
 import { Button } from '@/components/ui/button';
+import { recordActivity } from '@/lib/academic';
 
 type TaskContextValue = { tasks: Task[]; ready: boolean; storageError: string; change: (update: (tasks: Task[]) => Task[]) => void; move: (id: number, status: Status) => void; toggle: (id: number, subtaskId: string) => void };
 const TaskContext = createContext<TaskContextValue | null>(null);
@@ -32,7 +33,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   }, []);
   function change(update: (tasks: Task[]) => Task[]) {
     if (!ready) return;
-    const next = update(current.current);
+    const next = recordActivity(current.current, update(current.current));
     current.current = next; setTasks(next);
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -54,7 +55,7 @@ export function CloudTaskProvider({ initial, children }: { initial: Task[]; chil
   const [storageError, setStorageError] = useState(''); const [saving, setSaving] = useState(false);
   const save = useServerFn(saveWorkspace); const queue = useRef(Promise.resolve());
   function change(update: (tasks: Task[]) => Task[]) {
-    const next = update(current.current); current.current = next; setTasks(next); setSaving(true);
+    const next = recordActivity(current.current, update(current.current)); current.current = next; setTasks(next); setSaving(true);
     queue.current = queue.current.then(async () => { try { await save({ data: serializeTasks(next) }); setStorageError(''); } catch { setStorageError('No se guardaron los cambios. Revisa tu conexión y vuelve a intentar.'); } }).finally(() => setSaving(false));
   }
   function move(id: number, status: Status) { change(all => all.map(t => t.id === id ? moveTask(t, status, new Date().toISOString()) : t)); }

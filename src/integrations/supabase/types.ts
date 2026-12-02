@@ -20,6 +20,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_data?: string
           display_name?: string
@@ -34,17 +35,18 @@ export type Database = {
       }
       task_workspaces: {
         Row: {
-          document: Json
+          document: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          document?: Json
+          document?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          document?: Json
+          document?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -58,12 +60,46 @@ export type Database = {
           },
         ]
       }
+      team_shares: {
+        Row: {
+          created_at: string
+          id: string
+          parts: NonNullable<Json>
+          title: string
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          parts?: NonNullable<Json>
+          title: string
+          token?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          parts?: NonNullable<Json>
+          title?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      read_team_share: {
+        Args: { share_token: string }
+        Returns: {
+          parts: Json
+          title: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

@@ -11,6 +11,7 @@ export const readWorkspace = createServerFn({ method: 'GET' }).middleware([requi
 export const saveWorkspace = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: string) => {
   const raw = z.string().max(2000000).parse(input); const tasks = deserializeTasks(raw); if (tasks.length > 2000) throw new Error('Límite de tareas alcanzado.'); return tasks;
 }).handler(async ({ data, context }) => {
+  if (data.some(t => (t.attachments ?? []).some(a => !a.path.startsWith(`${context.userId}/`)))) throw new Error('Archivo ajeno al espacio de trabajo.');
   const { error } = await context.supabase.from('task_workspaces').upsert({ user_id: context.userId, document: JSON.parse(JSON.stringify({ version: 1, tasks: data })), updated_at: new Date().toISOString() });
   if (error) throw new Error('No se pudieron guardar tus tareas.'); return true;
 });

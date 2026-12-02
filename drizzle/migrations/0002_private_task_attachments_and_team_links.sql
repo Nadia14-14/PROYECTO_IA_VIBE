@@ -1,0 +1,14 @@
+CREATE POLICY task_attachment_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'task-attachments' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY task_attachment_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'task-attachments' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY task_attachment_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'task-attachments' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE TABLE public.team_shares (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, token uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(), title text NOT NULL, parts jsonb NOT NULL DEFAULT '[]'::jsonb, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, DELETE ON public.team_shares TO authenticated;
+GRANT ALL ON public.team_shares TO service_role;
+ALTER TABLE public.team_shares ENABLE ROW LEVEL SECURITY;
+CREATE POLICY team_share_select ON public.team_shares FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE POLICY team_share_insert ON public.team_shares FOR INSERT TO authenticated WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY team_share_delete ON public.team_shares FOR DELETE TO authenticated USING (user_id = (select auth.uid()));
+CREATE INDEX team_shares_owner_created ON public.team_shares(user_id, created_at DESC);
+CREATE FUNCTION public.read_team_share(share_token uuid) RETURNS TABLE(title text, parts jsonb) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT title, parts FROM public.team_shares WHERE token = share_token LIMIT 1 $$;
+REVOKE ALL ON FUNCTION public.read_team_share(uuid) FROM public;
+GRANT EXECUTE ON FUNCTION public.read_team_share(uuid) TO anon, authenticated, service_role;

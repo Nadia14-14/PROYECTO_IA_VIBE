@@ -1,4 +1,9 @@
 # NadTask AI funcional
+- [ ] Ampliar datos de tareas, checklists, revisión, adjuntos privados, comentarios y avisos de actividad.
+- [ ] Añadir lista, calendario, cronograma y filtros combinados.
+- [ ] Añadir lectura local de fotos/PDF con revisión previa de tareas académicas.
+- [ ] Añadir pasos de cinco minutos, estimaciones con repaso, Pomodoro, materias, reparto y enlaces de equipo.
+- [ ] Detectar semanas cargadas y ofrecer planificación anticipada; verificar persistencia y uso móvil.
 - [x] Guardar y recuperar tareas localmente entre vistas y recargas.
 - [x] Analizar pendientes en lenguaje natural con prioridades, categorías, duración y subtareas.
 - [x] Activar creación, edición, eliminación, subtareas y movimiento con arrastre y selector.

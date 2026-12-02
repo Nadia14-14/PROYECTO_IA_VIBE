@@ -1,7 +1,10 @@
 export type Priority = 'Alta' | 'Media' | 'Baja';
-export type Status = 'pending' | 'active' | 'done';
+export type Status = 'pending' | 'active' | 'review' | 'done';
 export type Subtask = { id: string; title: string; done: boolean };
-export type Task = { id: number; title: string; description: string; priority: Priority; category: string; minutes: number; completed: number; total: number; status: Status; initials: string; due: string; dueDate?: string | null; urgent: boolean; important: boolean; subtasks: Subtask[]; createdAt: string; completedAt: string | null };
+export type Attachment = { id: string; name: string; path: string; size: number; mime: string };
+export type TaskComment = { id: string; author: string; text: string; at: string };
+export type TaskEvent = { id: string; kind: 'assignment' | 'status' | 'comment'; text: string; at: string; read: boolean };
+export type Task = { id: number; title: string; description: string; priority: Priority; category: string; minutes: number; completed: number; total: number; status: Status; initials: string; due: string; dueDate?: string | null; urgent: boolean; important: boolean; subtasks: Subtask[]; createdAt: string; completedAt: string | null; assignee?: string; project?: string; tags?: string[]; attachments?: Attachment[]; comments?: TaskComment[]; events?: TaskEvent[]; startDate?: string | null };
 const exampleTasks: Omit<Task, 'urgent' | 'important' | 'subtasks' | 'createdAt' | 'completedAt'>[] = [
   { id: 1, title: 'Integrar API de autenticación', description: 'Conectar el servicio de autenticación y validar los flujos de acceso.', priority: 'Alta', category: 'Backend', minutes: 120, completed: 1, total: 4, status: 'pending', initials: 'NM', due: 'Hoy' },
   { id: 2, title: 'Diseñar pantalla de onboarding', description: 'Crear una experiencia de bienvenida clara para los nuevos usuarios.', priority: 'Media', category: 'Diseño', minutes: 90, completed: 0, total: 3, status: 'pending', initials: 'AC', due: 'Mañana' },
@@ -18,10 +21,10 @@ export const initialTasks: Task[] = exampleTasks.map(task => ({
   createdAt: '2026-11-27T12:00:00.000Z', completedAt: task.status === 'done' ? '2026-11-27T18:00:00.000Z' : null,
 }));
 export function filterTasks(tasks: Task[], priority: string, search: string) {
-  return tasks.filter(task => (priority === 'Todas' || task.priority === priority) && `${task.title} ${task.description} ${task.category}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es')));
+  return tasks.filter(task => (priority === 'Todas' || task.priority === priority) && `${task.title} ${task.description} ${task.category} ${task.assignee ?? ''} ${task.project ?? ''} ${(task.tags ?? []).join(' ')}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es')));
 }
 
-export function isStatus(value: string): value is Status { return ['pending', 'active', 'done'].includes(value); }
+export function isStatus(value: string): value is Status { return ['pending', 'active', 'review', 'done'].includes(value); }
 export function isPriority(value: string): value is Priority { return ['Alta', 'Media', 'Baja'].includes(value); }
 export function quadrant(task: Task): 'do' | 'plan' | 'delegate' | 'postpone' {
   return task.urgent ? (task.important ? 'do' : 'delegate') : (task.important ? 'plan' : 'postpone');
