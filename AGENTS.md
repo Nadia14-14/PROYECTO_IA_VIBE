@@ -41,3 +41,4 @@ use the editor.
 - Derive delivery reminders from optional calendar dates (next three local days and overdue), excluding completed tasks; no periodic database mutation is needed.
 - Store private avatar data with the profile after validating supported image signatures and size; never accept arbitrary remote avatar URLs.
 - Keep signed-in content under the managed client-only authenticated layout; the public root is the entry screen and the named dashboard avoids duplicate root routes.
+- Keep the managed app at the origin root, without a GitHub Pages asset prefix; prefixed server-function requests otherwise miss the Cloud handler. Redirect legacy prefixed page URLs to their matching root routes.
