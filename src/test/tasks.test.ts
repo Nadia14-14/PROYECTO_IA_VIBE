@@ -93,5 +93,22 @@ describe('Datos locales', () => {
     expect(deserializeTasks(serializeTasks(initialTasks))).toEqual(initialTasks);
   });
   it('conserva una lista vacía sin restaurar ejemplos', () => { expect(deserializeTasks(serializeTasks([]))).toEqual([]); });
+  it('omite campos opcionales ausentes al recuperar tareas antiguas', () => {
+    const restored = deserializeTasks(serializeTasks([sample('Revisar API')]))[0];
+    if (!restored) throw new Error('Missing restored task');
+    for (const key of ['dueDate', 'assignee', 'project', 'tags', 'startDate', 'attachments', 'comments', 'events']) {
+      expect(Object.hasOwn(restored, key)).toBe(false);
+    }
+  });
+  it('conserva todos los campos opcionales presentes', () => {
+    const task = {
+      ...sample('Revisar API'), dueDate: null, startDate: '2026-12-04',
+      assignee: 'Nadia', project: 'Proyecto final', tags: ['Entrega'],
+      attachments: [{ id: 'file-1', name: 'base.pdf', path: 'owner/base.pdf', size: 120, mime: 'application/pdf' }],
+      comments: [{ id: 'comment-1', author: 'Nadia', text: 'Revisado', at: now }],
+      events: [{ id: 'event-1', kind: 'comment' as const, text: 'Nuevo comentario', at: now, read: false }],
+    };
+    expect(deserializeTasks(serializeTasks([task]))).toEqual([task]);
+  });
   it('rechaza datos corruptos', () => { expect(() => deserializeTasks('{"version":1,"tasks":[{}]}')).toThrow(); });
 });

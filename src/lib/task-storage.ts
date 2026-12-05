@@ -19,7 +19,18 @@ export function deserializeTasks(raw: string): Task[] {
   if (new Set(parsed.tasks.map(t => t.id)).size !== parsed.tasks.length) throw new Error('Duplicate task IDs');
   return parsed.tasks.map(task => {
     const subtasks = task.status === 'done' ? task.subtasks.map(s => ({ ...s, done: true })) : task.subtasks;
-    const { dueDate, ...rest } = task;
-    return { ...rest, ...(dueDate !== undefined ? { dueDate } : {}), subtasks, completed: subtasks.filter(s => s.done).length, total: subtasks.length };
+    const { dueDate, assignee, project, tags, startDate, attachments, comments, events, ...rest } = task;
+    return {
+      ...rest,
+      ...(dueDate !== undefined ? { dueDate } : {}),
+      ...(assignee !== undefined ? { assignee } : {}),
+      ...(project !== undefined ? { project } : {}),
+      ...(tags !== undefined ? { tags } : {}),
+      ...(startDate !== undefined ? { startDate } : {}),
+      ...(attachments !== undefined ? { attachments } : {}),
+      ...(comments !== undefined ? { comments } : {}),
+      ...(events !== undefined ? { events } : {}),
+      subtasks, completed: subtasks.filter(s => s.done).length, total: subtasks.length,
+    };
   });
 }
