@@ -1,28 +1,25 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { LayoutDashboard, Grid2X2, FolderOpen, History, Sparkles, Plus, Search, Bell, ChevronRight, PanelLeftClose, Menu, Zap, Clock3, CircleCheck, ListTodo, LoaderCircle, MoreHorizontal, CalendarDays, CheckCheck, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { filterTasks, productivity, quadrant, moveTask, isPriority, type Task, type Priority, type Status } from '@/lib/tasks';
-import { analyzeTasks, newTask } from '@/lib/task-analyzer';
+import { TaskCreate } from './task-create';
+import { filterTasks, productivity, quadrant, type Task, type Status } from '@/lib/tasks';
+import { analyzeTasks } from '@/lib/task-analyzer';
 import { useTasks } from './task-provider';
 import { TaskCard } from './task-card';
 import { Kanban } from './kanban';
 import { TaskDetail } from './task-detail';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const navigation = [{ to: '/dashboard' as const, label: 'Tablero Kanban', icon: LayoutDashboard, view: 'kanban' }, { to: '/prioridades' as const, label: 'Matriz de Prioridades', icon: Grid2X2, view: 'priorities' }, { to: '/proyectos' as const, label: 'Mis Proyectos', icon: FolderOpen, view: 'projects' }, { to: '/historial' as const, label: 'Historial', icon: History, view: 'history' }];
 import { AccountAvatar, useAccount } from './account-provider';
 import { DeadlineNotifications } from './deadline-notifications';
-import { dateSchema } from '@/lib/deadlines';
 export function Workspace({ view = 'kanban' }: { view?: 'kanban' | 'priorities' | 'projects' | 'history' }) {
   const account = useAccount(); const [dateLabel, setDateLabel] = useState('');
-  const [dueDate, setDueDate] = useState('');
   useEffect(() => { setDateLabel(new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })); }, []);
   const [collapsed, setCollapsed] = useState(false); const [mobileOpen, setMobileOpen] = useState(false);
   const { tasks, ready, storageError, change } = useTasks(); const [search, setSearch] = useState(''); const [priority, setPriority] = useState('Todas');
   const [notes, setNotes] = useState(''); const [notice, setNotice] = useState(''); const [dialog, setDialog] = useState(false); const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [title, setTitle] = useState(''); const [newPriority, setNewPriority] = useState<Priority | 'Auto'>('Auto'); const [newStatus, setNewStatus] = useState<Status>('pending');
+  const [newStatus, setNewStatus] = useState<Status>('pending'); const [draftId, setDraftId] = useState(0);
   const titles = { kanban: 'Tablero Operativo', priorities: 'Matriz de Prioridades', projects: 'Mis Proyectos', history: 'Historial de Tareas' };
   const filtered = filterTasks(tasks, priority, search);
   const selectedTask = tasks.find(t => t.id === selectedId);
@@ -30,16 +27,7 @@ export function Workspace({ view = 'kanban' }: { view?: 'kanban' | 'priorities' 
   const doneCount = tasks.filter(t => t.status === 'done').length;
   const onOpen = (task: Task) => setSelectedId(task.id);
   const nextId = () => Math.max(Date.now(), ...tasks.map(t => t.id + 1));
-  function openNew(status: Status = 'pending') { setNewStatus(status); setTitle(''); setNewPriority('Auto'); setDueDate(''); setDialog(true); }
-  function addTask(event: FormEvent) {
-    event.preventDefault(); if (!title.trim() || !ready || (dueDate && !dateSchema.safeParse(dueDate).success)) return;
-    const now = new Date().toISOString();
-    const task = newPriority === 'Auto' ? analyzeTasks(title, nextId(), now)[0] : newTask(title, nextId(), now, newPriority, newStatus);
-    if (!task) return;
-    const created = moveTask({ ...task, title: title.trim(), dueDate: dueDate || null }, newStatus, now);
-    change(current => [...current, created]); setDialog(false);
-    setNotice('Tarea creada y clasificada.');
-  }
+  function openNew(status: Status = 'pending') { setNewStatus(status); setDraftId(nextId()); setDialog(true); }
   function organize() {
     if (!notes.trim() || !ready) return;
     const created = analyzeTasks(notes, nextId(), new Date().toISOString());
@@ -73,7 +61,7 @@ export function Workspace({ view = 'kanban' }: { view?: 'kanban' | 'priorities' 
       {view === 'history' && <section className="task-list max-w-3xl">{filtered.filter(t => t.status === 'done').sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? '')).map(task => <TaskCard key={task.id} task={task} onOpen={onOpen} />)}{filtered.filter(t => t.status === 'done').length === 0 && <p className="py-8 text-center text-muted-foreground">No hay tareas completadas con estos filtros.</p>}</section>}
       <footer className="footer"><span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-success" />{!ready ? 'Recuperando tareas…' : storageError ? 'Cambios sin guardar' : 'Guardado en tu cuenta'}</span><span>NadTask AI <span className="mx-2">·</span> Hecho para enfocar tu potencial.</span></footer></main>
     </div>
-    <Dialog open={dialog} onOpenChange={setDialog}><DialogContent className="task-dialog"><DialogHeader><DialogTitle>Nueva tarea</DialogTitle><DialogDescription>Define tu próximo pendiente.</DialogDescription></DialogHeader><form onSubmit={addTask} className="grid gap-5"><label className="form-label">Título de la tarea<input required maxLength={500} className="form-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="¿Qué quieres lograr?" /></label><label className="form-label">Fecha de vencimiento<input type="date" className="form-input" value={dueDate} onChange={e => setDueDate(e.target.value)} /></label><div className="form-label"><span id="new-priority-label">Prioridad</span><Select value={newPriority} onValueChange={value => { if (value === 'Auto' || isPriority(value)) setNewPriority(value); }}><SelectTrigger aria-labelledby="new-priority-label"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Auto">Automática</SelectItem>{['Alta','Media','Baja'].map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent></Select></div><Button type="submit" disabled={!ready || !title.trim()}><Plus />Crear tarea</Button></form></DialogContent></Dialog>
+    {dialog && <TaskCreate id={draftId} status={newStatus} onClose={() => setDialog(false)} onCreate={task => { change(current => [...current, task]); setNotice('Tarea creada.'); }} />}
     {selectedTask && <TaskDetail key={selectedTask.id} task={selectedTask} onClose={() => setSelectedId(null)} />}
 
   </div>;

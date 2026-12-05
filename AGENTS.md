@@ -42,3 +42,5 @@ use the editor.
 - Store private avatar data with the profile after validating supported image signatures and size; never accept arbitrary remote avatar URLs.
 - Keep signed-in content under the managed client-only authenticated layout; the public root is the entry screen and the named dashboard avoids duplicate root routes.
 - Keep the managed app at the origin root, without a GitHub Pages asset prefix; prefixed server-function requests otherwise miss the Cloud handler. Redirect legacy prefixed page URLs to their matching root routes.
+
+- Use a dedicated task creation dialog and browser-safe validated draft builder for all manual entry points; stage attachments locally until submission so cancelling never uploads files.

@@ -17,3 +17,7 @@
 - [ ] Avisos por correo: bloqueados hasta configurar y verificar un dominio remitente propio.
 - [x] Verificar con cuenta temporal fechas, avisos, edición, foto, persistencia, salida segura y vistas móviles; 44 pruebas aprobadas.
 - [ ] Comprobar recepción y uso de los correos de confirmación y recuperación con una cuenta real del usuario.
+
+# Creación completa de tareas
+- [x] Incluir datos opcionales, fechas, estado, etiquetas, checklist y archivos al crear desde cualquier vista.
+- [x] Verificar guardado, lectura de detalles, cancelación y uso móvil.
